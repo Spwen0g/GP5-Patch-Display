@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10120f">
+  <title>GP-5 · Patch Display</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+    :root{color-scheme:dark;--bg:#000;--line:#242424;--muted:#a1a1a1;--lime:#b7ff35;--cream:#f2f4f7}
+    *{box-sizing:border-box}body{margin:0;background:#000;min-height:100vh;min-height:100svh;color:var(--cream);font-family:Manrope,system-ui,sans-serif;display:grid;place-items:center;padding:18px}
+    .shell{width:min(1100px,100%)}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.brand{display:flex;gap:12px;align-items:center;font-weight:800;letter-spacing:.12em;font-size:12px;color:#d7d7d7}.brand-mark{width:28px;height:28px;border:1px solid #383838;border-radius:8px;display:grid;place-items:center;color:var(--lime);font-size:15px}.top-right{display:flex;gap:10px;align-items:center;color:var(--muted);font:11px 'DM Mono',monospace}.dot{width:8px;height:8px;border-radius:50%;background:#676767}.dot.on{background:var(--lime);box-shadow:0 0 12px #b7ff3590}
+    main{overflow:hidden;background:#000}.bar{height:38px;border-bottom:1px solid #242424;display:flex;align-items:center;justify-content:space-between;padding:0 12px;color:#929292;font:10px 'DM Mono',monospace;letter-spacing:.14em;text-transform:uppercase}.live{display:flex;align-items:center;gap:9px}.screen{min-height:min(68vh,620px);min-height:min(68svh,620px);padding:35px 5%;display:flex;align-items:center}.hero{width:100%;text-align:center}.eyebrow{color:#929292;font:11px 'DM Mono',monospace;letter-spacing:.2em;text-transform:uppercase;margin-bottom:22px}.patch-row{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}.number,.patch-name{font-size:clamp(52px,15vw,150px);line-height:.95}.number{font-family:'DM Mono',monospace;font-weight:700;letter-spacing:-.12em;color:var(--lime);text-shadow:0 0 48px #b7ff3520}.patch-name{font-weight:800;letter-spacing:-.055em;color:var(--cream);text-transform:uppercase;overflow-wrap:anywhere}.subtitle{margin-top:22px;color:#8c8c8c;font-size:clamp(12px,2vw,16px);letter-spacing:.03em}.side{display:none}.footer{border-top:1px solid #242424;padding:15px 12px 0;display:flex;align-items:center;justify-content:space-between;gap:14px}.hint{display:flex;align-items:center;gap:9px;color:#9a9a9a;font-size:11px}.hint b{color:#dedede;font-weight:600}.actions{display:flex;gap:8px}.btn{border-radius:8px;padding:11px 14px;border:1px solid #363636;color:#f0f0f0;background:#111;text-decoration:none;font:600 11px Manrope,sans-serif;cursor:pointer;transition:.2s}.btn:hover{border-color:var(--lime)}.btn.primary{background:var(--lime);border-color:var(--lime);color:#111}.note{margin:12px 4px 0;text-align:center;color:#777;font-size:10px;line-height:1.6}.note a{color:#d0d0d0;text-decoration:underline;text-underline-offset:3px}.fullscreen{padding:8px 10px;color:#b4b4b4;background:#050505;border:1px solid #303030;border-radius:7px;cursor:pointer;font-size:10px}
+    @media(max-width:560px){body{padding:10px}.shell{width:100%}header{margin:0 4px 8px}.screen{min-height:66svh;padding:26px 8px}.eyebrow{margin:0 0 20px}.patch-row{gap:12px}.number,.patch-name{font-size:clamp(52px,15vw,84px)}.subtitle{margin:17px 6px 0;font-size:12px}.footer{align-items:flex-start;flex-direction:column;padding:13px 6px 0}.actions{width:100%}.btn{flex:1;text-align:center;padding:12px 8px}.bar{padding:0 7px}.note{margin-top:10px}}
+    @media(max-width:360px){.number,.patch-name{font-size:clamp(46px,14vw,52px)}}
+    @media(orientation:landscape) and (max-height:520px){body{padding:7px 20px}.screen{min-height:calc(100svh - 110px);padding:8px 6%}.eyebrow{margin-bottom:10px}.number,.patch-name{font-size:min(14vh,68px)}.patch-row{gap:6px}.subtitle{margin-top:8px}.footer{padding-top:8px}.note{margin-top:5px}}
+    @media (display-mode: fullscreen){body{padding:12px}.brand,.note{display:none}.screen{min-height:calc(100svh - 95px)}}
+    .debug{margin:14px 4px 0;color:#777d70;font:11px 'DM Mono',monospace}.debug summary{cursor:pointer;text-align:center}.debug code{display:block;margin:10px auto;max-width:100%;overflow-wrap:anywhere;text-align:left;color:#aeb39f}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header><div class="brand"><div class="brand-mark">ϟ</div><span>PATCH DISPLAY</span></div><div class="top-right"><span class="dot" id="statusDot"></span><span id="statusText">НЕ Е СВЪРЗАН</span><button class="fullscreen" id="fullBtn">⛶ ЦЯЛ ЕКРАН</button></div></header>
+    <main>
+      <div class="bar"><span>VALETON GP-5</span><span class="live"><span class="dot" id="liveDot"></span><span id="liveLabel">ИЗЧАКВА ВРЪЗКА</span></span></div>
+      <section class="screen">
+        <div class="hero"><div class="eyebrow">Текущ пач</div><div class="patch-row"><div class="number" id="patchNumber">--</div><div class="patch-name" id="patchName">Свържи педала</div></div><div class="subtitle" id="subtitle">Името и номерът ще се покажат тук</div></div>
+        <aside class="side"><div class="side-label">Банка</div><div class="big-bank" id="bankNumber">--</div><div class="bank-caption">от 00 до 99</div><div class="meter"><i id="progress"></i></div></aside>
+      </section>
+      <div class="footer"><div class="hint"><span>ⓘ</span><span id="hintText"><b>Готово за свързване.</b> Затвори Valeton Suite преди Bluetooth връзката.</span></div><div class="actions"><button class="btn primary" id="connectBtn">Свързване с Bluetooth</button><button class="btn" id="demoBtn">Преглед на екрана</button></div></div>
+    </main>
+    <p class="note">Включи Bluetooth на педала: задръж <b>PARA</b>, после избери „Valeton GP5“ в прозореца на браузъра. Работи в Chrome или Edge.</p>
+    <details class="debug"><summary>Диагностика на Bluetooth</summary><code id="packetInfo">Няма получени съобщения.</code></details>
+  </div>
+  <script>
+    const BLE_SERVICE = '03b80e5a-ede8-4b33-a751-6ce34ec4c700';
+    const BLE_CHARACTERISTIC = '7772e5db-3868-4112-a1a9-f2669d106bf3';
+    const CURRENT_PATCH_REQUEST = [0x80,0x80,0xF0,0x00,0x07,0x00,0x01,0x00,0x00,0x00,0x02,0x01,0x02,0x04,0x03,0xF7];
+    const START_SYNC = [0x80,0x80,0xF0,0x00,0x0E,0x00,0x01,0x00,0x00,0x00,0x02,0x01,0x02,0x04,0x00,0xF7];
+    const REQUEST_PATCH_LIST = [0x80,0x80,0xF0,0x03,0x05,0x00,0x01,0x00,0x00,0x00,0x02,0x01,0x02,0x02,0x04,0xF7];
+    let pedal = null;
+    let pedalCharacteristic = null;
+    let pollTimer = null;
+    let pollBusy = false;
+    let patchNames = Array(100).fill('');
+    let livePatchNumber = null;
+    const demo = [
+      {n:0,name:'Great Pedal',desc:'Factory preset · Clean'},
+      {n:7,name:'Brit Crunch',desc:'Factory preset · Drive'},
+      {n:23,name:'Twin Clean',desc:'Factory preset · Clean'},
+      {n:46,name:'Ambient Wash',desc:'User preset · Ambient'},
+      {n:82,name:'Lead Focus',desc:'User preset · Lead'}
+    ]; let demoIndex=-1;
+    function setPatch(p){const n=String(p.n).padStart(2,'0');document.querySelector('#patchNumber').textContent=n;document.querySelector('#bankNumber').textContent=n;document.querySelector('#patchName').textContent=p.name;document.querySelector('#subtitle').textContent=p.desc;document.querySelector('#progress').style.width=(p.n+1)+'%';document.querySelector('#statusText').textContent='ПРЕГЛЕД';document.querySelector('#statusDot').classList.add('on');document.querySelector('#liveDot').classList.add('on');document.querySelector('#liveLabel').textContent='ДЕМО РЕЖИМ'}
+    function showLivePatch(n){livePatchNumber=n;const label=patchNames[n]||('Пач '+String(n).padStart(2,'0'));setPatch({n,name:label,desc:'Пач от Valeton GP-5'});document.querySelector('#statusText').textContent='СВЪРЗАН';document.querySelector('#liveLabel').textContent='СЛЕДИ ПЕДАЛА'}
+    function parsePatchNames(b){const getName=start=>{let name='';for(let i=0;i<20;i+=2)name+=String.fromCharCode(b[start+i]*16+b[start+i+1]);return name.trim()};const first=(b[7]*16+b[8])*5;[23,63,103,143,183].forEach((start,i)=>{const slot=first+i;if(slot<100)patchNames[slot]=getName(start)});if(livePatchNumber!==null)showLivePatch(livePatchNumber)}
+    function showConnection(connected, message){document.querySelector('#statusText').textContent=connected?'СВЪРЗАН':'НЕ Е СВЪРЗАН';document.querySelector('#statusDot').classList.toggle('on',connected);document.querySelector('#liveDot').classList.toggle('on',connected);document.querySelector('#liveLabel').textContent=connected?'СЛЕДИ ПЕДАЛА':'ИЗЧАКВА ВРЪЗКА';document.querySelector('#hintText').textContent=message;document.querySelector('#connectBtn').textContent=connected?'Свързан · прекъсни':'Свързване с Bluetooth'}
+    async function requestCurrentPatch(){if(pedalCharacteristic&&!pollBusy){pollBusy=true;try{await pedalCharacteristic.writeValue(new Uint8Array(CURRENT_PATCH_REQUEST))}finally{pollBusy=false}}}
+    function handlePedalMessage(event){
+      const v=event.target.value;
+      const b=Array.from({length:v.byteLength},(_,i)=>v.getUint8(i));
+      document.querySelector('#packetInfo').textContent=`Получено ${b.length} байта: ${b.map(x=>x.toString(16).padStart(2,'0')).join(' ')}`;
+      if(b.length===212&&b[5]===1&&b[6]===5){parsePatchNames(b);return}
+      // GP-5 confirms a patch change first; the confirmation has no patch number.
+      // Query the current number immediately, then render the following response.
+      if(b.length===24&&b[5]===0&&b[6]===1&&b[10]===6&&b[11]===1&&b[12]===2&&b[13]===1&&b[14]===0x0B){requestCurrentPatch().catch(()=>{});return}
+      if(b.length===20&&b[5]===0&&b[6]===1&&b[10]===4&&b[11]===1&&b[12]===2&&b[13]===4&&b[14]===3){
+        const n=b[15]*16+b[16];
+        if(n<100){showLivePatch(n);showConnection(true,'Свързано с GP-5. Екранът се обновява при всяка смяна на пача.')}
+      }
+    }
+    async function connectPedal(){
+      if(pedal?.gatt?.connected){if(pollTimer)clearInterval(pollTimer);pollTimer=null;pedal.gatt.disconnect();return}
+      if(!navigator.bluetooth){showConnection(false,'Bluetooth API не е наличен. Отвори страницата в Chrome или Edge чрез HTTPS или localhost.');return}
+      try{
+        showConnection(false,'Избирай Valeton GP5 в прозореца за Bluetooth устройства…');
+        pedal=await navigator.bluetooth.requestDevice({filters:[{services:[BLE_SERVICE]}]});
+        pedal.addEventListener('gattserverdisconnected',()=>{if(pollTimer)clearInterval(pollTimer);pollTimer=null;pedalCharacteristic=null;showConnection(false,'Връзката е прекъсната. Натисни бутона, за да свържеш отново.')});
+        const server=await pedal.gatt.connect();
+        const service=await server.getPrimaryService(BLE_SERVICE);
+        const characteristic=await service.getCharacteristic(BLE_CHARACTERISTIC);
+        pedalCharacteristic=characteristic;
+        await characteristic.startNotifications();
+        characteristic.addEventListener('characteristicvaluechanged',handlePedalMessage);
+        patchNames=Array(100).fill('');
+        await characteristic.writeValue(new Uint8Array(START_SYNC));
+        await new Promise(resolve=>setTimeout(resolve,120));
+        await characteristic.writeValue(new Uint8Array(REQUEST_PATCH_LIST));
+        await new Promise(resolve=>setTimeout(resolve,120));
+        await requestCurrentPatch();
+        pollTimer=setInterval(()=>requestCurrentPatch().catch(()=>{}),1000);
+        showConnection(true,'Свързано с '+(pedal.name||'GP-5')+'. Изчаквам номера на текущия пач…');
+      }catch(error){
+        pedal=null;pedalCharacteristic=null;
+        const message=error.name==='NotFoundError'?'Не е избран педал. Включи Bluetooth на GP-5 (задръж PARA) и опитай отново.':error.name==='NotAllowedError'?'Свързването е отказано или отменено. Натисни бутона и избери Valeton GP5.':'Неуспешна връзка: '+error.message;
+        showConnection(false,message);
+      }
+    }
+    document.querySelector('#connectBtn').addEventListener('click',connectPedal);
+    document.querySelector('#demoBtn').addEventListener('click',()=>{demoIndex=(demoIndex+1)%demo.length;livePatchNumber=null;setPatch(demo[demoIndex])});
+    document.querySelector('#fullBtn').addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()});
+  </script>
+</body>
+</html>
